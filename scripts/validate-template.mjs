@@ -38,6 +38,15 @@ const warnings = [];
 
 const pluginNamePattern = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/;
 const marketplaceNamePattern = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+const skillNamePattern = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
+const expectedMcpUrls = {
+  "sol-personal-brain": "https://mcp.telosbrain.com/personal-brain/sol-personal-brain",
+  "sol-small-business-brain": "https://mcp.telosbrain.com/small-business-brain/sol-small-business-brain",
+  "sol-software-factory-brain": "https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain",
+  "sol-professional-services-brain":
+    "https://mcp.telosbrain.com/professional-services-brain/sol-professional-services-brain",
+};
 
 function addError(message) {
   errors.push(message);
@@ -79,6 +88,10 @@ async function readJsonFile(filePath, context) {
     return null;
   }
 
+  if (raw.includes("${")) {
+    addError(`${context} contains a \${...} placeholder: ${filePath}`);
+  }
+
   try {
     return JSON.parse(raw);
   } catch (error) {
@@ -115,7 +128,13 @@ function parseFrontmatter(content) {
       continue;
     }
     const key = line.slice(0, separator).trim();
-    const value = line.slice(separator + 1).trim();
+    let value = line.slice(separator + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
+      (value.startsWith("'") && value.endsWith("'") && value.length >= 2)
+    ) {
+      value = value.slice(1, -1);
+    }
     fields[key] = value;
   }
 
@@ -198,6 +217,10 @@ async function validateReferencedPath(pluginDir, fieldName, pathValue, pluginNam
   }
 }
 
+function isYamlFoldMarker(value) {
+  return value === ">" || value === ">-" || value === "|" || value === "|-" || value === "";
+}
+
 async function validateFrontmatterFile(filePath, componentName, requiredKeys, pluginName) {
   const content = await fs.readFile(filePath, "utf8");
   const parsed = parseFrontmatter(content);
@@ -209,9 +232,17 @@ async function validateFrontmatterFile(filePath, componentName, requiredKeys, pl
   }
 
   for (const key of requiredKeys) {
-    if (!parsed[key] || parsed[key].length === 0) {
-      addError(`${pluginName}: ${componentName} file missing "${key}" in frontmatter: ${relativeFile}`);
+    if (!parsed[key] || parsed[key].length === 0 || isYamlFoldMarker(parsed[key])) {
+      addError(
+        `${pluginName}: ${componentName} file missing a single-line "${key}" in frontmatter: ${relativeFile}`
+      );
     }
+  }
+
+  if (parsed.name && !skillNamePattern.test(parsed.name)) {
+    addError(
+      `${pluginName}: ${componentName} file "name" must be lowercase kebab-case: ${relativeFile}`
+    );
   }
 }
 
@@ -400,16 +431,20 @@ function validateCursorManifest(manifest, pluginName) {
     }
   }
 
-  if (!/^v?\d+\.\d+\.\d+$/.test(manifest.version ?? "")) {
-    addError(`${pluginName}: .cursor-plugin/plugin.json "version" must be a semantic version.`);
+  if (manifest.version !== "1.0.0") {
+    addError(`${pluginName}: .cursor-plugin/plugin.json version must be 1.0.0.`);
   }
 
   if (manifest.license !== "MIT") {
     addError(`${pluginName}: .cursor-plugin/plugin.json "license" must be "MIT".`);
   }
 
-  if (!manifest.author || typeof manifest.author.name !== "string" || manifest.author.name.trim().length === 0) {
-    addError(`${pluginName}: .cursor-plugin/plugin.json author.name is required.`);
+  if (!manifest.author || manifest.author.name !== "Telos") {
+    addError(`${pluginName}: .cursor-plugin/plugin.json author.name must be Telos.`);
+  }
+
+  if (manifest.variables) {
+    addError(`${pluginName}: plugin.json must not declare variables. These servers use OAuth sign-in.`);
   }
   if (!manifest.author || typeof manifest.author.email !== "string" || manifest.author.email.trim().length === 0) {
     addError(`${pluginName}: .cursor-plugin/plugin.json author.email is required.`);
@@ -462,8 +497,14 @@ async function validateRemoteMcp(pluginDir, pluginName) {
     addError(`${pluginName}: MCP server type must be "streamable-http".`);
   }
 
-  if (typeof server.url !== "string" || !/^https:\/\/[^\s#]+$/.test(server.url) || server.url.includes("@")) {
-    addError(`${pluginName}: MCP server url must be an absolute https URL with no user info or fragment.`);
+  if (typeof server.url !== "string" || !server.url.startsWith("https://")) {
+    addError(`${pluginName}: MCP server url must be an https URL.`);
+  } else if (expectedMcpUrls[pluginName] && server.url !== expectedMcpUrls[pluginName]) {
+    addError(`${pluginName}: MCP url must be ${expectedMcpUrls[pluginName]} (found ${server.url}).`);
+  }
+
+  if (server.url && (server.url.includes("?") || server.url.includes("#") || server.url.includes("@"))) {
+    addError(`${pluginName}: MCP url must not include user info, a query, or a fragment.`);
   }
 
   const unexpected = Object.keys(server).filter((key) => key !== "type" && key !== "url");
@@ -516,9 +557,15 @@ async function validateAgentManifest(pluginDir, pluginName) {
 }
 
 async function validateLogos(pluginDir, pluginName) {
-  for (const relativePath of ["assets/logo.svg", "assets/logo.png"]) {
-    if (!(await pathExists(path.join(pluginDir, relativePath)))) {
-      addError(`${pluginName}: missing ${relativePath}.`);
+  for (const filename of ["logo.svg", "logo.png"]) {
+    const logoPath = path.join(pluginDir, "assets", filename);
+    try {
+      const stat = await fs.stat(logoPath);
+      if (!stat.isFile() || stat.size === 0) {
+        addError(`${pluginName}: assets/${filename} is missing or empty.`);
+      }
+    } catch {
+      addError(`${pluginName}: assets/${filename} is missing.`);
     }
   }
 }

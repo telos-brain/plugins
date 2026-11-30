@@ -1,7 +1,7 @@
 {
   "name": "sol-software-factory-brain",
   "displayName": "Sol Software Factory Brain",
-  "description": "Build and ship apps faster. A private Sol brain for the team's apps, decisions, and delivery playbooks.",
+  "description": "Build and ship apps faster. A private Sol brain for a software team's apps, decisions, and delivery playbooks, connected as one remote MCP server.",
   "version": "1.0.0",
   "author": {
     "name": "Telos",
@@ -12,10 +12,13 @@
   "license": "MIT",
   "keywords": [
     "sol",
+    "telos",
     "telos-brain",
+    "brain",
     "software-factory",
     "mcp",
-    "oauth"
+    "oauth",
+    "grok-bot"
   ],
   "logo": "assets/logo.svg"
 }

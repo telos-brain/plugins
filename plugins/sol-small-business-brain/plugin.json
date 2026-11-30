@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sol-small-business-brain",
   "version": "1.0.0",
-  "description": "One playbook for your business. A private Sol brain for how the business serves customers, sells, and operates.",
+  "description": "One playbook for your business. A private Sol brain for how the business serves customers, sells, and operates, connected as one remote MCP server.",
   "author": {
     "name": "Telos",
     "email": "support@telosbrain.com",
@@ -13,10 +13,12 @@
   "license": "MIT",
   "keywords": [
     "sol",
+    "telos",
     "telos-brain",
+    "brain",
     "small-business",
-    "playbook",
     "mcp",
-    "oauth"
+    "oauth",
+    "grok-bot"
   ]
 }
