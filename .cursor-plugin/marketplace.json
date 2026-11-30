@@ -1,0 +1,33 @@
+{
+  "name": "telos-brain",
+  "owner": {
+    "name": "Telos",
+    "email": "support@telosbrain.com"
+  },
+  "metadata": {
+    "description": "Sol brains from Telos. Four plugins, each connecting one remote MCP server.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "sol-personal-brain",
+      "source": "plugins/sol-personal-brain",
+      "description": "Keep life separate from work. A private Sol brain for personal notes, goals, and decisions."
+    },
+    {
+      "name": "sol-small-business-brain",
+      "source": "plugins/sol-small-business-brain",
+      "description": "One playbook for your business. A private Sol brain for how the business serves customers, sells, and operates."
+    },
+    {
+      "name": "sol-software-factory-brain",
+      "source": "plugins/sol-software-factory-brain",
+      "description": "Build and ship apps faster. A private Sol brain for the team's apps, decisions, and delivery playbooks."
+    },
+    {
+      "name": "sol-professional-services-brain",
+      "source": "plugins/sol-professional-services-brain",
+      "description": "Clients and delivery in one place. A private Sol brain for engagements, methods, and what the practice has learned."
+    }
+  ]
+}

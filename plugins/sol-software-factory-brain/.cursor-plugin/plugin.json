@@ -1,0 +1,21 @@
+{
+  "name": "sol-software-factory-brain",
+  "displayName": "Sol Software Factory Brain",
+  "description": "Build and ship apps faster. A private Sol brain for the team's apps, decisions, and delivery playbooks.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Telos",
+    "email": "support@telosbrain.com"
+  },
+  "homepage": "https://www.telosbrain.com/grokbot",
+  "repository": "https://github.com/telos-brain/plugins",
+  "license": "MIT",
+  "keywords": [
+    "sol",
+    "telos-brain",
+    "software-factory",
+    "mcp",
+    "oauth"
+  ],
+  "logo": "assets/logo.svg"
+}

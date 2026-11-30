@@ -1,0 +1,22 @@
+{
+  "name": "sol-small-business-brain",
+  "displayName": "Sol Small Business Brain",
+  "description": "One playbook for your business. A private Sol brain for how the business serves customers, sells, and operates.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Telos",
+    "email": "support@telosbrain.com"
+  },
+  "homepage": "https://www.telosbrain.com/grokbot",
+  "repository": "https://github.com/telos-brain/plugins",
+  "license": "MIT",
+  "keywords": [
+    "sol",
+    "telos-brain",
+    "small-business",
+    "playbook",
+    "mcp",
+    "oauth"
+  ],
+  "logo": "assets/logo.svg"
+}

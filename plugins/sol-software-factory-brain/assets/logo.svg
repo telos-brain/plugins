@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- Sol lobed-crown, plated. Software Factory — TEL401. -->
+  <rect width="128" height="128" rx="28" fill="#69D2F1"/>
+  <g id="sol" transform="translate(64 64) scale(0.84) translate(-64 -64)">
+    <defs>
+      <clipPath id="plate-software-factory-right"><path d="M 64.0,34.80 C 70.5,54.93 57.5,73.87 64.0,94.00 L 64,136 L 136,136 L 136,-8 L 64,-8 L 64,34.80 Z"/></clipPath>
+    </defs>
+    <path d="M 17,64
+C 17,46 22,32 40,26
+C 49,24 58,33.5 64,33.5
+C 70,33.5 79,24 88,26
+C 106,32 111,46 111,64
+C 111,82 106,95 90,99
+C 78,101.5 50,101.5 38,99
+C 22,95 17,82 17,64
+Z" fill="#414042"/>
+    <path d="M 17,64
+C 17,46 22,32 40,26
+C 49,24 58,33.5 64,33.5
+C 70,33.5 79,24 88,26
+C 106,32 111,46 111,64
+C 111,82 106,95 90,99
+C 78,101.5 50,101.5 38,99
+C 22,95 17,82 17,64
+Z" fill="#414042" clip-path="url(#plate-software-factory-right)"/>
+    <path d="M 64.0,34.80 C 70.5,54.93 57.5,73.87 64.0,94.00" fill="none" stroke="#69D2F1" stroke-width="1.8" stroke-linecap="round"/>
+    <g id="eye-left">
+      <circle cx="43.0" cy="66.5" r="8.7" fill="#F1F1F2"/>
+      <circle cx="43.0" cy="66.5" r="4.05" fill="#1A1A1A"/>
+    </g>
+    <g id="eye-right">
+      <circle cx="85.0" cy="66.5" r="8.7" fill="#F1F1F2"/>
+      <circle cx="85.0" cy="66.5" r="4.05" fill="#1A1A1A"/>
+    </g>
+  </g>
+</svg>

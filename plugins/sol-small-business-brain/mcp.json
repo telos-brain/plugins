@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "sol-small-business-brain": {
+      "type": "streamable-http",
+      "url": "https://mcp.telosbrain.com/small-business-brain/sol-small-business-brain"
+    }
+  }
+}

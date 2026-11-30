@@ -1,0 +1,22 @@
+{
+  "name": "sol-professional-services-brain",
+  "displayName": "Sol Professional Services Brain",
+  "description": "Clients and delivery in one place. A private Sol brain for engagements, methods, and what the practice has learned.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Telos",
+    "email": "support@telosbrain.com"
+  },
+  "homepage": "https://www.telosbrain.com/grokbot",
+  "repository": "https://github.com/telos-brain/plugins",
+  "license": "MIT",
+  "keywords": [
+    "sol",
+    "telos-brain",
+    "professional-services",
+    "clients",
+    "mcp",
+    "oauth"
+  ],
+  "logo": "assets/logo.svg"
+}

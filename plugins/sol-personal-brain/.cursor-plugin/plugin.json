@@ -1,0 +1,22 @@
+{
+  "name": "sol-personal-brain",
+  "displayName": "Sol Personal Brain",
+  "description": "Keep life separate from work. A private Sol brain for personal notes, goals, and decisions.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Telos",
+    "email": "support@telosbrain.com"
+  },
+  "homepage": "https://www.telosbrain.com/grokbot",
+  "repository": "https://github.com/telos-brain/plugins",
+  "license": "MIT",
+  "keywords": [
+    "sol",
+    "telos-brain",
+    "personal",
+    "memory",
+    "mcp",
+    "oauth"
+  ],
+  "logo": "assets/logo.svg"
+}
