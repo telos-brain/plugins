@@ -1,3 +1,5 @@
+<img src="assets/logo-animated.gif" alt="Sol Software Factory Brain" width="160">
+
 # Sol Software Factory Brain
 
 Build and ship apps faster.

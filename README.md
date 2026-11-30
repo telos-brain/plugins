@@ -1,3 +1,10 @@
+<p align="center">
+  <a href="plugins/sol-personal-brain/"><img src="plugins/sol-personal-brain/assets/logo-animated.gif" alt="Sol Personal Brain" width="96"></a>
+  <a href="plugins/sol-small-business-brain/"><img src="plugins/sol-small-business-brain/assets/logo-animated.gif" alt="Sol Small Business Brain" width="96"></a>
+  <a href="plugins/sol-software-factory-brain/"><img src="plugins/sol-software-factory-brain/assets/logo-animated.gif" alt="Sol Software Factory Brain" width="96"></a>
+  <a href="plugins/sol-professional-services-brain/"><img src="plugins/sol-professional-services-brain/assets/logo-animated.gif" alt="Sol Professional Services Brain" width="96"></a>
+</p>
+
 # Telos Brain plugins for Sol
 
 Sol is Telos Brain: a private, persistent brain an assistant can use from Grok Bot, Cursor, or Claude. It holds decisions, ways of working, and what was learned, so the next session starts from that record instead of from a blank chat. The brain stays yours.
