@@ -1,3 +1,5 @@
+<img src="assets/logo-animated.gif" alt="Sol Small Business Brain" width="160">
+
 # Sol Small Business Brain
 
 One playbook for your business.

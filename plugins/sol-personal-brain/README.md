@@ -1,3 +1,5 @@
+<img src="assets/logo-animated.gif" alt="Sol Personal Brain" width="160">
+
 # Sol Personal Brain
 
 Keep life separate from work.

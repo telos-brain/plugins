@@ -1,3 +1,5 @@
+<img src="assets/logo-animated.gif" alt="Sol Professional Services Brain" width="160">
+
 # Sol Professional Services Brain
 
 Clients and delivery in one place.
