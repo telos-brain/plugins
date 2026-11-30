@@ -1,6 +1,8 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "sol-software-factory-brain": {
+      "type": "streamable-http",
       "url": "https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain"
     }
   }

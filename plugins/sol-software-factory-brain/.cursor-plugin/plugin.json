@@ -10,6 +10,15 @@
   "homepage": "https://www.telosbrain.com/grokbot",
   "repository": "https://github.com/telos-brain/plugins",
   "license": "MIT",
-  "keywords": ["sol", "telos", "brain", "software-factory", "mcp", "grok-bot"],
+  "keywords": [
+    "sol",
+    "telos",
+    "telos-brain",
+    "brain",
+    "software-factory",
+    "mcp",
+    "oauth",
+    "grok-bot"
+  ],
   "logo": "assets/logo.svg"
 }

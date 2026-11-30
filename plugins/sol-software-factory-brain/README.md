@@ -2,12 +2,15 @@
 
 Build and ship apps faster.
 
-This plugin connects an assistant to one remote MCP server:
+This plugin connects an assistant to one remote MCP server, Sol Software Factory Brain, for the team's apps, decisions, and delivery playbooks. The brain is hosted by Telos. This folder is the install wrapper: manifests, the logo, and a getting-started skill.
 
-`https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain`
+**MCP URL:** `https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain`
 
-Install the plugin from the Telos Brain marketplace, then sign in. You can create an account while connecting. New accounts receive US$10 in free credit. No API key is required.
+Install the plugin from the Grok Bot or Cursor marketplace, or add that URL as a custom connector in Grok Bot, Cursor, or Claude. Sign in when the host asks. You can create an account while connecting, and a new account receives US$10 in free credit. No API key is required.
 
 The getting-started skill calls `get_instructions` on the brain and follows what it returns.
 
-Support: support@telosbrain.com
+- [Privacy Policy](https://www.telosbrain.com/legal/privacy)
+- [Terms of Use](https://www.telosbrain.com/legal/terms)
+- Support: [support@telosbrain.com](mailto:support@telosbrain.com)
+- Product page: [Telos Brain for Grok Bot](https://www.telosbrain.com/grokbot)

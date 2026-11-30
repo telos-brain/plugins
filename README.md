@@ -1,8 +1,8 @@
 # Telos Brain plugins for Sol
 
-Sol is Telos Brain: a private, persistent brain an assistant can use from Grok Bot, Cursor, or Claude. The brain stays yours. It remembers context and follows the playbooks you give it.
+Sol is Telos Brain: a private, persistent brain an assistant can use from Grok Bot, Cursor, or Claude. It holds decisions, ways of working, and what was learned, so the next session starts from that record instead of from a blank chat. The brain stays yours.
 
-This repository is a public wrapper. It lists four Sol brains as four separate plugins. Each plugin points at exactly one remote MCP server. It does not contain brain schemas, server code, prompts, skill-book content, credentials, or customer data.
+This repository is a public wrapper. It lists four Sol brains as four separate plugins for the [Grok Bot](https://x.ai/bot/marketplace/submit-a-plugin) and [Cursor](https://cursor.com/docs/plugins) marketplaces. Each plugin points at exactly one remote MCP server. It does not contain brain schemas, server code, prompts, skill-book content, credentials, or customer data. The brains themselves run at Telos.
 
 Homepage: [https://www.telosbrain.com/grokbot](https://www.telosbrain.com/grokbot)
 
@@ -10,18 +10,36 @@ Homepage: [https://www.telosbrain.com/grokbot](https://www.telosbrain.com/grokbo
 
 | Plugin | What it is | MCP URL |
 | --- | --- | --- |
-| `sol-personal-brain` | Sol Personal Brain. Keep life separate from work. | `https://mcp.telosbrain.com/personal-brain/sol-personal-brain` |
-| `sol-small-business-brain` | Sol Small Business Brain. One playbook for your business. | `https://mcp.telosbrain.com/small-business-brain/sol-small-business-brain` |
-| `sol-software-factory-brain` | Sol Software Factory Brain. Build and ship apps faster. | `https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain` |
-| `sol-professional-services-brain` | Sol Professional Services Brain. Clients and delivery in one place. | `https://mcp.telosbrain.com/professional-services-brain/sol-professional-services-brain` |
+| [`sol-personal-brain`](plugins/sol-personal-brain/) | Sol Personal Brain. Keep life separate from work. | `https://mcp.telosbrain.com/personal-brain/sol-personal-brain` |
+| [`sol-small-business-brain`](plugins/sol-small-business-brain/) | Sol Small Business Brain. One playbook for your business. | `https://mcp.telosbrain.com/small-business-brain/sol-small-business-brain` |
+| [`sol-software-factory-brain`](plugins/sol-software-factory-brain/) | Sol Software Factory Brain. Build and ship apps faster. | `https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain` |
+| [`sol-professional-services-brain`](plugins/sol-professional-services-brain/) | Sol Professional Services Brain. Clients and delivery in one place. | `https://mcp.telosbrain.com/professional-services-brain/sol-professional-services-brain` |
 
 Install only the brain you want. Installing more than one connects more than one brain.
 
 ## Install
 
-**From a marketplace.** In Grok Bot or Cursor, install a plugin from this repository (`telos-brain`). Publishers submit the repository at [https://x.ai/bot/marketplace/submit-a-plugin](https://x.ai/bot/marketplace/submit-a-plugin).
+### Marketplace
 
-**As a custom connector.** In Grok Bot, Cursor, or Claude, add the MCP URL for that brain. Use the URL in the table above. Do not add an API key.
+In Grok Bot or Cursor, install a plugin from this repository (`telos-brain`). Publishers submit the repository at [Submit a plugin](https://x.ai/bot/marketplace/submit-a-plugin). Cursor's format is documented in [Plugins](https://cursor.com/docs/plugins) and the [plugins reference](https://cursor.com/docs/reference/plugins).
+
+A Cursor team can import this repository before it is public in the marketplace: Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo, then install the plugin you want.
+
+### Custom connector
+
+In Grok Bot, Cursor, or Claude, add the MCP URL for that brain. Use the URL in the table above. In Cursor, the same connection in `mcp.json` is:
+
+```json
+{
+  "mcpServers": {
+    "sol-personal-brain": {
+      "url": "https://mcp.telosbrain.com/personal-brain/sol-personal-brain"
+    }
+  }
+}
+```
+
+Use the matching URL and server name for the other brains. The config is the URL by itself. Do not add an API key.
 
 ## Sign in
 
@@ -37,11 +55,23 @@ After sign-in, the plugin's getting-started skill calls `get_instructions` on th
 
 Support: [support@telosbrain.com](mailto:support@telosbrain.com)
 
-## Plugin format
+Telos publishes these plugins ([telosbrain.com](https://www.telosbrain.com), GitHub org [telos-brain](https://github.com/telos-brain)).
 
-These are Cursor plugins. Each one has `.cursor-plugin/plugin.json`, a root `mcp.json` with a single `url` (the Cursor remote-server shape), a logo, and `skills/getting-started/SKILL.md`.
+## Layout
 
-They are not also packaged as open Agent Plugins. That standard requires `mcp.json` to declare `"type": "streamable-http"` and a `$schema` field, and it allows no other top-level fields. Cursor's remote plugin entry is the `url` on its own, with the transport inferred, so one shared `mcp.json` cannot satisfy both. A second MCP file would also have to be wired through the Cursor manifest so discovery would not load the wrong one. Skills stay in the shared `skills/<name>/SKILL.md` layout.
+```text
+.cursor-plugin/marketplace.json          marketplace list
+plugins/<name>/.cursor-plugin/plugin.json Cursor plugin manifest
+plugins/<name>/plugin.json               Agent Plugins manifest
+plugins/<name>/mcp.json                  one remote MCP server
+plugins/<name>/skills/getting-started/   onboarding skill
+plugins/<name>/assets/logo.svg           logo used by the manifest
+plugins/<name>/assets/logo.png           512×512 logo
+```
+
+## Formats
+
+Each plugin is a Cursor plugin, so `.cursor-plugin/marketplace.json` can list all four. The same folder is also an [Agent Plugin](https://agent-plugins.org/): `plugin.json` at the plugin root uses the Agent Plugins schema, and `mcp.json` declares one `streamable-http` server at the same URL. Cursor reads that `url` as a remote MCP server and runs OAuth itself. Cursor-only fields (`displayName`, `logo`) stay in `.cursor-plugin/plugin.json`. A custom connector, as in the example above, is still the URL on its own.
 
 ## Check the repo
 

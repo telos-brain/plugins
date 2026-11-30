@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sol-software-factory-brain",
+  "version": "1.0.0",
+  "description": "Build and ship apps faster. A private Sol brain for a software team's apps, decisions, and delivery playbooks, connected as one remote MCP server.",
+  "author": {
+    "name": "Telos",
+    "email": "support@telosbrain.com",
+    "url": "https://www.telosbrain.com"
+  },
+  "homepage": "https://www.telosbrain.com/grokbot",
+  "repository": "https://github.com/telos-brain/plugins",
+  "license": "MIT",
+  "keywords": [
+    "sol",
+    "telos",
+    "telos-brain",
+    "brain",
+    "software-factory",
+    "mcp",
+    "oauth",
+    "grok-bot"
+  ]
+}

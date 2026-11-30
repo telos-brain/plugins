@@ -1,14 +1,36 @@
 #!/usr/bin/env node
 /**
- * Marketplace checks from the Cursor plugin template
- * (https://github.com/cursor/plugin-template), adapted for this repo:
- * one remote HTTPS MCP server per plugin, no ${VAR} placeholders,
- * logo files present, and skill frontmatter that a real YAML parser can read.
+ * Validates this multi-plugin repository.
+ *
+ * The marketplace, manifest-path, and frontmatter checks are adapted from
+ * https://github.com/cursor/plugin-template/blob/main/scripts/validate-template.mjs
+ *
+ * This copy also requires each plugin to be a thin remote-MCP wrapper:
+ * one streamable-http server, no ${VAR} placeholders, an Agent Plugins
+ * root manifest when plugin.json is present, matching skill names, and
+ * both logo files. Hooks are optional, so a plugin that does not use them
+ * is not warned about a missing hooks file.
  */
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+
+const agentPluginSchema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
+const agentMcpSchema = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
+const agentManifestFields = new Set([
+  "$schema",
+  "name",
+  "version",
+  "description",
+  "author",
+  "homepage",
+  "repository",
+  "license",
+  "keywords",
+  "extensions",
+]);
+const agentAuthorFields = new Set(["name", "email", "url"]);
 
 const repoRoot = process.cwd();
 const errors = [];
@@ -19,12 +41,9 @@ const marketplaceNamePattern = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 const skillNamePattern = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
 const expectedMcpUrls = {
-  "sol-personal-brain":
-    "https://mcp.telosbrain.com/personal-brain/sol-personal-brain",
-  "sol-small-business-brain":
-    "https://mcp.telosbrain.com/small-business-brain/sol-small-business-brain",
-  "sol-software-factory-brain":
-    "https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain",
+  "sol-personal-brain": "https://mcp.telosbrain.com/personal-brain/sol-personal-brain",
+  "sol-small-business-brain": "https://mcp.telosbrain.com/small-business-brain/sol-small-business-brain",
+  "sol-software-factory-brain": "https://mcp.telosbrain.com/software-factory-brain/sol-software-factory-brain",
   "sol-professional-services-brain":
     "https://mcp.telosbrain.com/professional-services-brain/sol-professional-services-brain",
 };
@@ -247,13 +266,6 @@ async function validateComponentFrontmatter(pluginDir, pluginName) {
         await validateFrontmatterFile(file, "skill", ["name", "description"], pluginName);
       }
     }
-  } else {
-    addError(`${pluginName}: skills directory is missing.`);
-  }
-
-  const gettingStarted = path.join(pluginDir, "skills", "getting-started", "SKILL.md");
-  if (!(await pathExists(gettingStarted))) {
-    addError(`${pluginName}: missing skills/getting-started/SKILL.md.`);
   }
 
   const agentsDir = path.join(pluginDir, "agents");
@@ -276,74 +288,6 @@ async function validateComponentFrontmatter(pluginDir, pluginName) {
         await validateFrontmatterFile(file, "command", ["name", "description"], pluginName);
       }
     }
-  }
-}
-
-async function validateLogos(pluginDir, pluginName) {
-  for (const filename of ["logo.svg", "logo.png"]) {
-    const logoPath = path.join(pluginDir, "assets", filename);
-    try {
-      const stat = await fs.stat(logoPath);
-      if (!stat.isFile() || stat.size === 0) {
-        addError(`${pluginName}: assets/${filename} is missing or empty.`);
-      }
-    } catch {
-      addError(`${pluginName}: assets/${filename} is missing.`);
-    }
-  }
-}
-
-async function validateMcp(pluginDir, pluginName) {
-  const mcpPath = path.join(pluginDir, "mcp.json");
-  const mcp = await readJsonFile(mcpPath, `${pluginName} mcp.json`);
-  if (!mcp) {
-    return;
-  }
-
-  const servers = mcp.mcpServers;
-  if (!servers || typeof servers !== "object" || Array.isArray(servers)) {
-    addError(`${pluginName}: mcp.json must contain an mcpServers object.`);
-    return;
-  }
-
-  const names = Object.keys(servers);
-  if (names.length !== 1) {
-    addError(`${pluginName}: mcp.json must declare exactly one MCP server (found ${names.length}).`);
-    return;
-  }
-
-  const [serverName] = names;
-  if (serverName !== pluginName) {
-    addError(
-      `${pluginName}: MCP server name "${serverName}" must match the plugin name.`
-    );
-  }
-
-  const server = servers[serverName];
-  if (!server || typeof server !== "object" || Array.isArray(server)) {
-    addError(`${pluginName}: MCP server entry must be an object.`);
-    return;
-  }
-
-  const allowedKeys = new Set(["url"]);
-  for (const key of Object.keys(server)) {
-    if (!allowedKeys.has(key)) {
-      addError(
-        `${pluginName}: MCP server field "${key}" is not allowed. Use a remote url only, with no command, headers, auth, or variables.`
-      );
-    }
-  }
-
-  if (typeof server.url !== "string" || !server.url.startsWith("https://")) {
-    addError(`${pluginName}: MCP server url must be an https URL.`);
-  } else if (expectedMcpUrls[pluginName] && server.url !== expectedMcpUrls[pluginName]) {
-    addError(
-      `${pluginName}: MCP url must be ${expectedMcpUrls[pluginName]} (found ${server.url}).`
-    );
-  }
-
-  if (server.url && (server.url.includes("?") || server.url.includes("#") || server.url.includes("@"))) {
-    addError(`${pluginName}: MCP url must not include user info, a query, or a fragment.`);
   }
 }
 
@@ -381,7 +325,7 @@ async function main() {
   }
 
   if (!marketplace.owner || typeof marketplace.owner.email !== "string" || marketplace.owner.email.length === 0) {
-    addError('Marketplace "owner.email" is required for this repository.');
+    addError('Marketplace "owner.email" is required.');
   }
 
   if (!Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0) {
@@ -453,32 +397,6 @@ async function main() {
       );
     }
 
-    for (const field of ["displayName", "description", "version", "license", "homepage", "repository"]) {
-      if (typeof pluginManifest[field] !== "string" || pluginManifest[field].length === 0) {
-        addError(`${entry.name}: plugin.json "${field}" is required.`);
-      }
-    }
-
-    if (pluginManifest.version !== "1.0.0") {
-      addError(`${entry.name}: plugin.json version must be 1.0.0.`);
-    }
-
-    if (pluginManifest.license !== "MIT") {
-      addError(`${entry.name}: plugin.json license must be MIT.`);
-    }
-
-    if (!pluginManifest.author || pluginManifest.author.name !== "Telos") {
-      addError(`${entry.name}: plugin.json author.name must be Telos.`);
-    }
-
-    if (!Array.isArray(pluginManifest.keywords) || pluginManifest.keywords.length === 0) {
-      addError(`${entry.name}: plugin.json keywords must be a non-empty array.`);
-    }
-
-    if (pluginManifest.variables) {
-      addError(`${entry.name}: plugin.json must not declare variables. These servers use OAuth sign-in.`);
-    }
-
     const manifestFields = ["logo", "rules", "skills", "agents", "commands", "hooks", "mcpServers"];
     for (const field of manifestFields) {
       const values = extractPathValues(pluginManifest[field]);
@@ -487,16 +405,205 @@ async function main() {
       }
     }
 
-    if (pluginManifest.logo !== "assets/logo.svg") {
-      addError(`${entry.name}: logo must be the relative path assets/logo.svg.`);
-    }
-
-    await validateLogos(pluginDir, entry.name);
     await validateComponentFrontmatter(pluginDir, entry.name);
-    await validateMcp(pluginDir, entry.name);
+    validateCursorManifest(pluginManifest, entry.name);
+    await validateRemoteMcp(pluginDir, entry.name);
+    await validateAgentManifest(pluginDir, entry.name);
+    await validateLogos(pluginDir, entry.name);
+    await validateSkillDirectory(pluginDir, entry.name);
+
+    if (pluginManifest.hooks) {
+      const hooksPath = path.join(pluginDir, "hooks", "hooks.json");
+      if (!(await pathExists(hooksPath))) {
+        addError(`${entry.name}: manifest declares hooks but hooks/hooks.json is missing.`);
+      }
+    }
   }
 
   summarizeAndExit();
+}
+
+function validateCursorManifest(manifest, pluginName) {
+  const requiredStrings = ["displayName", "description", "version", "homepage", "repository", "license", "logo"];
+  for (const key of requiredStrings) {
+    if (typeof manifest[key] !== "string" || manifest[key].trim().length === 0) {
+      addError(`${pluginName}: .cursor-plugin/plugin.json requires a non-empty "${key}".`);
+    }
+  }
+
+  if (manifest.version !== "1.0.0") {
+    addError(`${pluginName}: .cursor-plugin/plugin.json version must be 1.0.0.`);
+  }
+
+  if (manifest.license !== "MIT") {
+    addError(`${pluginName}: .cursor-plugin/plugin.json "license" must be "MIT".`);
+  }
+
+  if (!manifest.author || manifest.author.name !== "Telos") {
+    addError(`${pluginName}: .cursor-plugin/plugin.json author.name must be Telos.`);
+  }
+
+  if (manifest.variables) {
+    addError(`${pluginName}: plugin.json must not declare variables. These servers use OAuth sign-in.`);
+  }
+  if (!manifest.author || typeof manifest.author.email !== "string" || manifest.author.email.trim().length === 0) {
+    addError(`${pluginName}: .cursor-plugin/plugin.json author.email is required.`);
+  }
+
+  if (!Array.isArray(manifest.keywords) || manifest.keywords.length === 0) {
+    addError(`${pluginName}: .cursor-plugin/plugin.json "keywords" must be a non-empty array.`);
+  }
+
+  if (manifest.logo !== "assets/logo.svg") {
+    addError(`${pluginName}: logo must be the relative path "assets/logo.svg".`);
+  }
+}
+
+async function validateRemoteMcp(pluginDir, pluginName) {
+  const mcpPath = path.join(pluginDir, "mcp.json");
+  const mcp = await readJsonFile(mcpPath, `${pluginName} mcp.json`);
+  if (!mcp) {
+    return;
+  }
+
+  if (mcp.$schema !== agentMcpSchema) {
+    addError(`${pluginName}: mcp.json $schema must be ${agentMcpSchema}.`);
+  }
+
+  const extraKeys = Object.keys(mcp).filter((key) => key !== "$schema" && key !== "mcpServers");
+  if (extraKeys.length > 0) {
+    addError(`${pluginName}: mcp.json has unexpected top-level fields: ${extraKeys.join(", ")}.`);
+  }
+
+  const servers = mcp.mcpServers;
+  if (!servers || typeof servers !== "object" || Array.isArray(servers)) {
+    addError(`${pluginName}: mcp.json "mcpServers" must be an object.`);
+    return;
+  }
+
+  const names = Object.keys(servers);
+  if (names.length !== 1 || names[0] !== pluginName) {
+    addError(`${pluginName}: mcp.json must declare exactly one server named "${pluginName}".`);
+    return;
+  }
+
+  const server = servers[names[0]];
+  if (!server || typeof server !== "object" || Array.isArray(server)) {
+    addError(`${pluginName}: MCP server entry must be an object.`);
+    return;
+  }
+
+  if (server.type !== "streamable-http") {
+    addError(`${pluginName}: MCP server type must be "streamable-http".`);
+  }
+
+  if (typeof server.url !== "string" || !server.url.startsWith("https://")) {
+    addError(`${pluginName}: MCP server url must be an https URL.`);
+  } else if (expectedMcpUrls[pluginName] && server.url !== expectedMcpUrls[pluginName]) {
+    addError(`${pluginName}: MCP url must be ${expectedMcpUrls[pluginName]} (found ${server.url}).`);
+  }
+
+  if (server.url && (server.url.includes("?") || server.url.includes("#") || server.url.includes("@"))) {
+    addError(`${pluginName}: MCP url must not include user info, a query, or a fragment.`);
+  }
+
+  const unexpected = Object.keys(server).filter((key) => key !== "type" && key !== "url");
+  if (unexpected.length > 0) {
+    addError(`${pluginName}: MCP server must not include ${unexpected.join(", ")}. OAuth is handled by the host.`);
+  }
+
+  const raw = await fs.readFile(mcpPath, "utf8");
+  if (raw.includes("${")) {
+    addError(`${pluginName}: mcp.json must not contain \${VAR} placeholders.`);
+  }
+}
+
+async function validateAgentManifest(pluginDir, pluginName) {
+  const manifestPath = path.join(pluginDir, "plugin.json");
+  const manifest = await readJsonFile(manifestPath, `${pluginName} Agent Plugins manifest`);
+  if (!manifest) {
+    return;
+  }
+
+  if (manifest.$schema !== agentPluginSchema) {
+    addError(`${pluginName}: root plugin.json $schema must be ${agentPluginSchema}.`);
+  }
+
+  if (manifest.name !== pluginName) {
+    addError(`${pluginName}: root plugin.json name must match the marketplace entry.`);
+  }
+
+  for (const key of Object.keys(manifest)) {
+    if (!agentManifestFields.has(key)) {
+      addError(
+        `${pluginName}: root plugin.json field "${key}" is not part of the Agent Plugins manifest. Put Cursor-only fields in .cursor-plugin/plugin.json.`
+      );
+    }
+  }
+
+  if (!manifest.author || typeof manifest.author !== "object") {
+    addError(`${pluginName}: root plugin.json author is required.`);
+  } else {
+    for (const key of Object.keys(manifest.author)) {
+      if (!agentAuthorFields.has(key)) {
+        addError(`${pluginName}: root plugin.json author.${key} is not allowed.`);
+      }
+    }
+  }
+
+  if (manifest.license !== "MIT") {
+    addError(`${pluginName}: root plugin.json license must be "MIT".`);
+  }
+}
+
+async function validateLogos(pluginDir, pluginName) {
+  for (const filename of ["logo.svg", "logo.png"]) {
+    const logoPath = path.join(pluginDir, "assets", filename);
+    try {
+      const stat = await fs.stat(logoPath);
+      if (!stat.isFile() || stat.size === 0) {
+        addError(`${pluginName}: assets/${filename} is missing or empty.`);
+      }
+    } catch {
+      addError(`${pluginName}: assets/${filename} is missing.`);
+    }
+  }
+}
+
+async function validateSkillDirectory(pluginDir, pluginName) {
+  const skillsDir = path.join(pluginDir, "skills");
+  if (!(await pathExists(skillsDir))) {
+    addError(`${pluginName}: skills directory is missing.`);
+    return;
+  }
+
+  const entries = await fs.readdir(skillsDir, { withFileTypes: true });
+  const directories = entries.filter((entry) => entry.isDirectory());
+  if (directories.length !== 1 || directories[0].name !== "getting-started") {
+    addError(`${pluginName}: expected a single skills/getting-started directory.`);
+  }
+
+  for (const directory of directories) {
+    const skillPath = path.join(skillsDir, directory.name, "SKILL.md");
+    if (!(await pathExists(skillPath))) {
+      addError(`${pluginName}: missing skills/${directory.name}/SKILL.md.`);
+      continue;
+    }
+    const parsed = parseFrontmatter(await fs.readFile(skillPath, "utf8"));
+    if (!parsed) {
+      continue;
+    }
+    if (parsed.name !== directory.name) {
+      addError(
+        `${pluginName}: skill name "${parsed.name ?? ""}" must match the directory "${directory.name}".`
+      );
+    }
+    if (parsed.description === ">-" || parsed.description === ">" || parsed.description === "|" || parsed.description === "|-") {
+      addError(
+        `${pluginName}: skill description is only a YAML block marker. Put the description text on the same line.`
+      );
+    }
+  }
 }
 
 function summarizeAndExit() {
