@@ -5,7 +5,7 @@
   <a href="plugins/sol-professional-services-brain/"><img src="plugins/sol-professional-services-brain/assets/logo-animated.gif" alt="Sol Professional Services Brain" width="96"></a>
 </p>
 
-# Telos Brain plugins for Sol
+# Telos Brain
 
 Sol is Telos Brain: a private, persistent brain an assistant can use from Grok Bot, Cursor, or Claude. It holds decisions, ways of working, and what was learned, so the next session starts from that record instead of from a blank chat. The brain stays yours.
 
