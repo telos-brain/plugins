@@ -6,7 +6,8 @@
   },
   "metadata": {
     "description": "Sol brains from Telos. Four plugins, each wrapping one remote Telos Brain MCP server.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "displayName": "Telos Brain"
   },
   "plugins": [
     {
