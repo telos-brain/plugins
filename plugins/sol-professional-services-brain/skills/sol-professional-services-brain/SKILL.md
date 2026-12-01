@@ -1,5 +1,5 @@
 ---
-name: getting-started
+name: sol-professional-services-brain
 description: First-run onboarding for Sol Professional Services Brain. Use after this plugin is installed, including when the user still needs to sign in. Confirm they are signed in, call get_instructions, and get straight to work.
 ---
 

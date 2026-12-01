@@ -1,5 +1,5 @@
 ---
-name: getting-started
+name: sol-software-factory-brain
 description: First-run onboarding for Sol Software Factory Brain. Use after this plugin is installed, including when the user still needs to sign in. Confirm they are signed in, call get_instructions, and get straight to work.
 ---
 

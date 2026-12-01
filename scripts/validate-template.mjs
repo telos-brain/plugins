@@ -579,8 +579,8 @@ async function validateSkillDirectory(pluginDir, pluginName) {
 
   const entries = await fs.readdir(skillsDir, { withFileTypes: true });
   const directories = entries.filter((entry) => entry.isDirectory());
-  if (directories.length !== 1 || directories[0].name !== "getting-started") {
-    addError(`${pluginName}: expected a single skills/getting-started directory.`);
+  if (directories.length !== 1 || directories[0].name !== pluginName) {
+    addError(`${pluginName}: expected a single skills/${pluginName} directory.`);
   }
 
   for (const directory of directories) {

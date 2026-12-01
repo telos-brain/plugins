@@ -52,7 +52,7 @@ Use the matching URL and server name for the other brains. The config is the URL
 
 Each server is remote HTTP MCP and signs you in with OAuth (PKCE and dynamic client registration). The host opens a sign-in page when you connect. You can create an account on that page. New accounts receive US$10 in free credit. Nothing in this repository needs an API key or a `${VAR}` placeholder.
 
-After sign-in, the plugin's getting-started skill calls `get_instructions` on that brain and follows them.
+After sign-in, the plugin's onboarding skill (named after the plugin, for example `sol-personal-brain`) calls `get_instructions` on that brain and follows them.
 
 ## Privacy and terms
 
@@ -71,7 +71,7 @@ Telos publishes these plugins ([telosbrain.com](https://www.telosbrain.com), Git
 plugins/<name>/.cursor-plugin/plugin.json Cursor plugin manifest
 plugins/<name>/plugin.json               Agent Plugins manifest
 plugins/<name>/mcp.json                  one remote MCP server
-plugins/<name>/skills/getting-started/   onboarding skill
+plugins/<name>/skills/<name>/            onboarding skill, named after the plugin
 plugins/<name>/assets/logo.svg           logo used by the manifest
 plugins/<name>/assets/logo.png           512×512 logo
 ```
